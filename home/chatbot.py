@@ -20,6 +20,12 @@ def detect_intent(message):
     if re.search(r"\b(service|services|offer)\b", message):
         return "services"
 
+    if re.search(r"\b(about)\b", message):
+        return "about"
+    if re.search(r"\b(location)\b", message):
+        return "location"
+
+
     if re.search(r"\b(thank|thanks)\b", message):
         return "thanks"
 
@@ -68,6 +74,12 @@ def generate_response(intent):
             "I'm not sure I understand. Could you rephrase that for me?",
             "I may need a little clarification. Can you explain further?",
             "I’m still learning 😊 Try asking about pricing, services, delivery, or location."
+        ],
+        "about": [
+            "we are a TECHAIOT company which aims to solve a technological problems"
+        ],
+        "location":[
+            "we are located on cloud 9 online virtuals"
         ]
     }
 
