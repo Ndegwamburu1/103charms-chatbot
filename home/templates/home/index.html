@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>103Charms Tech</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        section {
+            padding: 40px;
+            text-align: center;
+        }
+
+        h1, h2 {
+            margin: 0;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        /* Chatbot styles */
+        #chat-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        #chat-container {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 300px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            display: none;
+            flex-direction: column;
+        }
+
+        #chat-header {
+            background: #2563eb;
+            color: white;
+            padding: 10px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        #chat-body {
+            height: 250px;
+            overflow-y: auto;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        #chat-input {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+        #chat-input input {
+            flex: 1;
+            border: none;
+            padding: 10px;
+        }
+
+        #chat-input button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .message {
+            margin: 5px 0;
+            padding: 8px 12px;
+            border-radius: 10px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: #d1e7dd;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .bot-message {
+            background-color: #f8d7da;
+            align-self: flex-start;
+            margin-right: auto;
+        }
+    </style>
+</head>
+
+<body>
+<form method="post">
+    {% csrf_token %}
+</form>
+
+<header>
+    <h1>Welcome to 103Charms Tech</h1>
+    <p>Innovating the Future with Smart Solutions</p>
+</header>
+
+<section>
+    <h2>Our Services</h2>
+    <p>Web Development | AI Solutions | E-commerce Systems</p>
+    <button class="btn">Explore More</button>
+</section>
+
+<!-- Chat Button -->
+<button id="chat-button">💬</button>
+
+<!-- Chat Box -->
+<div id="chat-container">
+    <div id="chat-header">
+        103Charms Assistant
+    </div>
+    <div id="chat-body">
+        <div class="message bot-message">Hello 👋 How can I help you today?</div>
+    </div>
+    <div id="chat-input">
+        <input type="text" id="message" placeholder="Type your message...">
+        <button type="button">Send</button>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    // Toggle chat visibility
+    function toggleChat() {
+        const chat = document.getElementById("chat-container");
+        chat.style.display = chat.style.display === "none" ? "flex" : "none";
+    }
+
+    // CSRF token reader
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Add message to chat
+    function addMessage(message, sender) {
+        const chatBody = document.getElementById("chat-body");
+        const messageDiv = document.createElement("div");
+        messageDiv.classList.add("message", sender === "user" ? "user-message" : "bot-message");
+        messageDiv.innerText = message;
+        chatBody.appendChild(messageDiv);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    // Send message to backend
+    function sendMessage() {
+        const input = document.getElementById("message");
+        const userMessage = input.value.trim();
+        if (!userMessage) return;
+
+        addMessage(userMessage, "user"); // show user message
+
+        fetch("/chat/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            body: JSON.stringify({ message: userMessage })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.reply) addMessage(data.reply, "bot");
+            else if (data.error) addMessage("Error: " + data.error, "bot");
+        })
+        .catch(error => addMessage("Error connecting to server.", "bot"));
+
+        input.value = "";
+    }
+
+    // Bind events after DOM loaded
+    document.getElementById("chat-button").addEventListener("click", toggleChat);
+    document.getElementById("chat-input").querySelector("button")
+        .addEventListener("click", sendMessage);
+});
+</script>
+
+</body>
+</html>
